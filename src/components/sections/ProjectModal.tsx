@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, Github, X } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, ArrowUpRight, Github, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Project } from "@/lib/content";
 import { useFocusTrap } from "@/lib/useFocusTrap";
@@ -50,11 +51,24 @@ export function ProjectModal({ project, onClose }: { project: Project; onClose: 
     >
       <div data-lenis-prevent className="h-full overflow-y-auto overscroll-contain">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line/10 bg-canvas/80 px-6 py-4 backdrop-blur-xl md:px-10">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-faint">
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Back to projects"
+            className="group inline-flex items-center gap-2.5 text-[11px] uppercase tracking-[0.3em] text-faint transition-colors hover:text-accent"
+          >
+            <ArrowLeft
+              size={16}
+              strokeWidth={1.5}
+              className="transition-transform duration-300 group-hover:-translate-x-0.5"
+            />
+            Back
+          </button>
+          <p className="hidden text-[11px] uppercase tracking-[0.3em] text-faint sm:block">
             Case Study <span className="text-accent">{project.num}</span>
           </p>
           <button
-            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close case study"
@@ -122,9 +136,17 @@ export function ProjectModal({ project, onClose }: { project: Project; onClose: 
 
             <Block label="Architecture">
               <p className="max-w-3xl text-base leading-relaxed text-faint">{cs.architecture}</p>
-              <div className="mt-6 flex aspect-[2/1] items-center justify-center border border-dashed border-line/20 text-sm text-faint/70">
-                Architecture diagram placeholder
-              </div>
+              {cs.diagram && (
+                <div className="relative mt-6 aspect-[2/1] w-full border border-line/10">
+                  <Image
+                    src={cs.diagram}
+                    alt={`${project.title} architecture diagram`}
+                    fill
+                    className="object-contain"
+                    sizes="(max-width: 1024px) 100vw, 1024px"
+                  />
+                </div>
+              )}
             </Block>
 
             <Block label="Tech Stack">
@@ -137,18 +159,23 @@ export function ProjectModal({ project, onClose }: { project: Project; onClose: 
               </ul>
             </Block>
 
-            <Block label="Screenshots">
-              <div className="grid gap-6 md:grid-cols-2">
-                {[1, 2].map((n) => (
-                  <div
-                    key={n}
-                    className="flex aspect-video items-center justify-center border border-dashed border-line/20 text-sm text-faint/70"
-                  >
-                    Screenshot placeholder {n}
-                  </div>
-                ))}
-              </div>
-            </Block>
+            {cs.screenshots && cs.screenshots.length > 0 && (
+              <Block label="Screenshots">
+                <div className="grid gap-6 md:grid-cols-2">
+                  {cs.screenshots.map((src, i) => (
+                    <div key={i} className="relative aspect-video w-full border border-line/10">
+                      <Image
+                        src={src}
+                        alt={`${project.title} screenshot ${i + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </Block>
+            )}
 
             <div className="grid gap-12 md:grid-cols-2">
               <Block label="Challenges">

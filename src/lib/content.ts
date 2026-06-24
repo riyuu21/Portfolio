@@ -154,6 +154,11 @@ export interface Project {
     // Live URL. Omit for projects that aren't deployed (e.g. work in progress) —
     // the "Live" button only renders when this is present.
     live?: string;
+    // Optional case-study imagery placed in /public (e.g. "/lumen-arch.png").
+    // The Architecture diagram and Screenshots blocks only render when these are
+    // set, so projects without assets show no empty placeholder boxes.
+    diagram?: string;
+    screenshots?: string[];
   };
 }
 

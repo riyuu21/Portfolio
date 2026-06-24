@@ -105,6 +105,36 @@ export function Particles() {
       }
     }
 
+    // Pre-render the soft radial glow once. The previous hot path created a new
+    // gradient per particle per frame (fireflies + snow) — the main source of
+    // jank. Now we bake it to a sprite and blit it with drawImage.
+    let glowSprite: HTMLCanvasElement | null = null;
+    const makeGlowSprite = (stops: [number, string][]) => {
+      const dim = 64;
+      const c = document.createElement("canvas");
+      c.width = dim;
+      c.height = dim;
+      const g = c.getContext("2d");
+      if (!g) return null;
+      const grad = g.createRadialGradient(dim / 2, dim / 2, 0, dim / 2, dim / 2, dim / 2);
+      for (const [offset, color] of stops) grad.addColorStop(offset, color);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, dim, dim);
+      return c;
+    };
+    if (atmosphere === "summer") {
+      glowSprite = makeGlowSprite([
+        [0, "rgba(175, 208, 102, 1)"],
+        [1, "rgba(175, 208, 102, 0)"],
+      ]);
+    } else if (atmosphere === "winter") {
+      glowSprite = makeGlowSprite([
+        [0, "rgba(150, 170, 196, 1)"],
+        [0.5, "rgba(150, 170, 196, 0.7)"],
+        [1, "rgba(150, 170, 196, 0)"],
+      ]);
+    }
+
     let frame = 0;
     let last = performance.now();
     let running = false;
@@ -146,11 +176,12 @@ export function Particles() {
           if (p.y < h * 0.15) p.y = h;
           const blink = Math.max(0, Math.sin(p.phase)) ** 2;
           if (blink > 0.02) {
-            const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 6);
-            glow.addColorStop(0, `rgba(175, 208, 102, ${0.4 * blink * p.alpha})`);
-            glow.addColorStop(1, "rgba(175, 208, 102, 0)");
-            ctx.fillStyle = glow;
-            ctx.fillRect(p.x - p.size * 6, p.y - p.size * 6, p.size * 12, p.size * 12);
+            if (glowSprite) {
+              const r = p.size * 6;
+              ctx.globalAlpha = 0.4 * blink * p.alpha;
+              ctx.drawImage(glowSprite, p.x - r, p.y - r, r * 2, r * 2);
+              ctx.globalAlpha = 1;
+            }
             ctx.fillStyle = `rgba(${p.color}, ${0.9 * blink * p.alpha})`;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -215,12 +246,11 @@ export function Particles() {
             ctx.restore();
           } else {
             const r = p.size * 1.6;
-            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-            g.addColorStop(0, `rgba(${p.color}, ${p.alpha})`);
-            g.addColorStop(0.5, `rgba(${p.color}, ${p.alpha * 0.7})`);
-            g.addColorStop(1, `rgba(${p.color}, 0)`);
-            ctx.fillStyle = g;
-            ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+            if (glowSprite) {
+              ctx.globalAlpha = p.alpha;
+              ctx.drawImage(glowSprite, p.x - r, p.y - r, r * 2, r * 2);
+              ctx.globalAlpha = 1;
+            }
           }
         }
       }

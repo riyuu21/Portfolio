@@ -2,13 +2,31 @@
 
 import { AnimatePresence } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PROJECTS } from "@/lib/content";
 import { Reveal, Section } from "@/components/layout/Section";
 import { ProjectModal } from "./ProjectModal";
 
 export function Projects() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  // Treat an open case study like a page so the browser Back button / phone
+  // swipe-back closes it instead of leaving the site: push a history entry while
+  // it's open, and close on popstate.
+  useEffect(() => {
+    if (openIndex === null) return;
+    window.history.pushState({ caseStudy: true }, "");
+    const onPop = () => setOpenIndex(null);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [openIndex]);
+
+  const close = useCallback(() => {
+    // If our pushed entry is still on top, pop it (fires popstate → closes);
+    // otherwise Back was already pressed, so just clear state.
+    if (window.history.state?.caseStudy) window.history.back();
+    else setOpenIndex(null);
+  }, []);
 
   return (
     <Section
@@ -52,7 +70,7 @@ export function Projects() {
 
       <AnimatePresence>
         {openIndex !== null && (
-          <ProjectModal project={PROJECTS[openIndex]} onClose={() => setOpenIndex(null)} />
+          <ProjectModal project={PROJECTS[openIndex]} onClose={close} />
         )}
       </AnimatePresence>
     </Section>
