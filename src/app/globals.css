@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Atmosphere variables ───────────────────────────────────────────── */
+
+:root {
+  color-scheme: light;
+  --bg: 250 246 242;
+  --bg-soft: 244 235 230;
+  --fg: 44 37 40;
+  --fg-muted: 130 114 120;
+  --accent: 197 121 138;
+  --line: 44 37 40;
+  --amb-1: rgba(224, 170, 182, 0.18);
+  --amb-2: rgba(236, 200, 168, 0.14);
+}
+
+:root[data-atmosphere="summer"] {
+  color-scheme: dark;
+  --bg: 13 22 20;
+  --bg-soft: 22 35 31;
+  --fg: 226 236 230;
+  --fg-muted: 141 157 149;
+  --accent: 175 208 102;
+  --line: 226 236 230;
+  --amb-1: rgba(175, 208, 102, 0.08);
+  --amb-2: rgba(60, 110, 88, 0.12);
+}
+
+:root[data-atmosphere="autumn"] {
+  color-scheme: light;
+  --bg: 247 240 228;
+  --bg-soft: 240 228 207;
+  --fg: 41 35 28;
+  --fg-muted: 124 110 92;
+  --accent: 184 100 56;
+  --line: 41 35 28;
+  --amb-1: rgba(216, 140, 76, 0.16);
+  --amb-2: rgba(198, 170, 118, 0.13);
+}
+
+:root[data-atmosphere="winter"] {
+  color-scheme: light;
+  --bg: 241 244 248;
+  --bg-soft: 229 235 242;
+  --fg: 33 39 48;
+  --fg-muted: 106 117 131;
+  --accent: 106 137 168;
+  --line: 33 39 48;
+  --amb-1: rgba(146, 172, 202, 0.16);
+  --amb-2: rgba(188, 202, 222, 0.13);
+}
+
+/* ── Base ───────────────────────────────────────────────────────────── */
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    transition: background-color 1s ease, color 1s ease;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.25);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+  }
+}
+
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+
+.text-stroke {
+  -webkit-text-stroke: 1.5px rgb(var(--fg) / 0.38);
+  color: transparent;
+}
+
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Lenis ──────────────────────────────────────────────────────────── */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ── Keyframes ──────────────────────────────────────────────────────── */
+
+@keyframes drift-x {
+  from {
+    transform: translate3d(-4%, 0, 0);
+  }
+  to {
+    transform: translate3d(4%, 0, 0);
+  }
+}
+
+@keyframes cue {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
