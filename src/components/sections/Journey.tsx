@@ -12,7 +12,7 @@ export function Journey() {
   return (
     <Section
       id="journey"
-      num="05"
+      num="04"
       jp="旅"
       kicker="Journey"
       title="The road so far"

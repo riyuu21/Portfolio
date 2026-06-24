@@ -2,15 +2,21 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NAV_SECTIONS } from "@/lib/content";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 
 export function Navigation() {
   const { scrollTo, stop, start } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Keep keyboard focus inside the open mobile menu, like the case-study modal.
+  useFocusTrap(menuRef, menuOpen);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -40,12 +46,16 @@ export function Navigation() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    const toggle = toggleRef.current;
     stop();
+    // Move focus into the menu, then hand it back to the toggle on close.
+    menuRef.current?.querySelector("button")?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       start();
+      toggle?.focus({ preventScroll: true });
     };
   }, [menuOpen, stop, start]);
 
@@ -99,6 +109,7 @@ export function Navigation() {
         </div>
 
         <button
+          ref={toggleRef}
           type="button"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
@@ -113,6 +124,7 @@ export function Navigation() {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            ref={menuRef}
             id="mobile-menu"
             className="fixed inset-0 top-16 z-40 bg-canvas/95 backdrop-blur-xl md:hidden"
             initial={{ opacity: 0 }}

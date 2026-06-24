@@ -31,7 +31,7 @@ export function Projects() {
   return (
     <Section
       id="projects"
-      num="04"
+      num="03"
       jp="作品"
       kicker="Projects"
       title="Selected Works"

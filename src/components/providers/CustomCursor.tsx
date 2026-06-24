@@ -2,8 +2,23 @@
 
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { Atmosphere } from "@/lib/atmospheres";
+import { useAtmosphere } from "@/components/providers/AtmosphereProvider";
+
+// Per-season cursor styling. Summer's backdrop is dark, so the original white
+// cursor with `mix-blend-difference` reads well there. The other seasons have
+// light backdrops where the blended white washed out, so they use a solid,
+// high-contrast color tuned to the season instead.
+const CURSOR: Record<Atmosphere, { color: string; blend: boolean }> = {
+  spring: { color: "#c2185b", blend: false }, // deep rose against cream
+  summer: { color: "#ffffff", blend: true }, // white, inverted via blend
+  autumn: { color: "#a23e0c", blend: false }, // burnt amber against warm cream
+  winter: { color: "#1f4d7a", blend: false }, // deep slate blue against pale blue
+};
 
 export function CustomCursor() {
+  const { atmosphere } = useAtmosphere();
+  const cursor = CURSOR[atmosphere];
   const [enabled, setEnabled] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -74,14 +89,14 @@ export function CustomCursor() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[100]">
       <motion.div
-        className="absolute h-2 w-2 rounded-full bg-white mix-blend-difference"
-        style={{ x, y, translateX: "-50%", translateY: "-50%" }}
+        className={`absolute h-2 w-2 rounded-full${cursor.blend ? " mix-blend-difference" : ""}`}
+        style={{ x, y, translateX: "-50%", translateY: "-50%", backgroundColor: cursor.color }}
         animate={{ opacity: visible ? 1 : 0, scale: hovering ? 0.5 : 1 }}
         transition={{ duration: 0.2 }}
       />
       <motion.div
-        className="absolute h-9 w-9 rounded-full border border-white mix-blend-difference"
-        style={{ x: ringX, y: ringY, translateX: "-50%", translateY: "-50%" }}
+        className={`absolute h-9 w-9 rounded-full border${cursor.blend ? " mix-blend-difference" : ""}`}
+        style={{ x: ringX, y: ringY, translateX: "-50%", translateY: "-50%", borderColor: cursor.color }}
         animate={{
           opacity: visible ? 1 : 0,
           scale: pressed ? 0.8 : hovering ? 1.6 : 1,

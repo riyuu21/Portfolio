@@ -18,7 +18,7 @@ export function Contact() {
         </span>
         <Reveal>
           <p className="flex items-center justify-center gap-4 text-[11px] uppercase tracking-[0.35em] text-faint">
-            <span className="text-accent">06</span>
+            <span className="text-accent">05</span>
             <span className="h-px w-10 bg-line/20" />
             Contact
           </p>

@@ -12,7 +12,7 @@ export function Skills() {
   return (
     <Section
       id="skills"
-      num="03"
+      num="02"
       jp="工房"
       kicker="Skills"
       title="Workshop"

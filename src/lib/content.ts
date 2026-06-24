@@ -1,6 +1,9 @@
+// Canonical deployed URL — single source of truth for SEO metadata, the
+// sitemap, robots, and structured data.
+export const SITE_URL = "https://portfolio-website-swart-ten-26.vercel.app";
+
 export const NAV_SECTIONS = [
   { id: "about", label: "About" },
-  { id: "philosophy", label: "Philosophy" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
   { id: "journey", label: "Journey" },
@@ -26,63 +29,6 @@ export const ABOUT = {
     "Most of what I know came from building things, breaking them, and rebuilding them better — a habit that taught me to adapt quickly when a tool, model, or approach stops working. Coming from the hills of Himachal, I've found that resilience matters as much as raw skill: this field shifts every week, and staying useful means staying curious and unafraid to start over. Lately I'm deep in retrieval-augmented generation and running language models locally, exploring how much capable AI can live close to the user.",
   ],
 };
-
-export interface PhilosophyCard {
-  num: string;
-  kanji: string;
-  title: string;
-  line: string;
-  body: string[];
-  principles: string[];
-}
-
-export const PHILOSOPHY: PhilosophyCard[] = [
-  {
-    num: "01",
-    kanji: "実",
-    title: "Build for Reality",
-    line: "Systems earn trust in production, not in notebooks.",
-    body: [
-      "Placeholder — expand on what building for reality means to you: latency budgets, failure modes, observability, the gap between a demo and a dependable system.",
-      "Placeholder — a short example of a decision you made because of real-world constraints.",
-    ],
-    principles: [
-      "Principle placeholder one",
-      "Principle placeholder two",
-      "Principle placeholder three",
-    ],
-  },
-  {
-    num: "02",
-    kanji: "明",
-    title: "Explain Complexity",
-    line: "If it cannot be explained, it cannot be maintained.",
-    body: [
-      "Placeholder — expand on communication as an engineering skill: documentation, diagrams, naming, and writing for the next person.",
-      "Placeholder — a short example of making something complex legible.",
-    ],
-    principles: [
-      "Principle placeholder one",
-      "Principle placeholder two",
-      "Principle placeholder three",
-    ],
-  },
-  {
-    num: "03",
-    kanji: "学",
-    title: "Continuous Learning",
-    line: "The field moves weekly. Curiosity is infrastructure.",
-    body: [
-      "Placeholder — expand on how you stay current: papers, builds, experiments, and what you deliberately ignore.",
-      "Placeholder — what you are studying right now.",
-    ],
-    principles: [
-      "Principle placeholder one",
-      "Principle placeholder two",
-      "Principle placeholder three",
-    ],
-  },
-];
 
 export interface SkillCategory {
   id: string;
@@ -162,29 +108,6 @@ export interface Project {
   };
 }
 
-const caseStudyPlaceholder = (
-  n: string
-): Omit<Project["caseStudy"], "github" | "live"> => ({
-  overview: `Overview placeholder for project ${n} — what the system does, who it serves, and why it exists.`,
-  problem: "Problem placeholder — the real-world pain point this system addresses, and why existing approaches fell short.",
-  solution: "Solution placeholder — the approach taken, key design decisions, and what makes it production-ready.",
-  architecture: "Architecture placeholder — describe the pipeline: ingestion, retrieval, generation, evaluation, serving.",
-  stack: ["Stack 01", "Stack 02", "Stack 03", "Stack 04", "Stack 05", "Stack 06"],
-  metrics: [
-    { value: "—", label: "Metric placeholder" },
-    { value: "—", label: "Metric placeholder" },
-    { value: "—", label: "Metric placeholder" },
-  ],
-  challenges: [
-    "Challenge placeholder — a hard technical problem and how it was solved.",
-    "Challenge placeholder — a trade-off that had to be made.",
-  ],
-  lessons: [
-    "Lesson placeholder — something this project taught you.",
-    "Lesson placeholder — what you would do differently.",
-  ],
-});
-
 export const PROJECTS: Project[] = [
   {
     num: "01",
@@ -263,11 +186,40 @@ export const PROJECTS: Project[] = [
   {
     num: "03",
     title: "Portfolio Website",
-    tagline: "Tagline placeholder — one cinematic sentence about this system.",
+    tagline: "The site you're reading now — a living, atmospheric space built to feel like a place, not a page.",
     scope: "Next.js • Design • Frontend",
     // This site: GitHub + Live link points to the deployed portfolio itself.
     caseStudy: {
-      ...caseStudyPlaceholder("portfolio"),
+      overview:
+        "This portfolio is the surface you're on right now. It's a single-page Next.js site designed less like a résumé and more like an environment — one with its own mood, motion, and seasons. Every section is meant to feel deliberate and calm, and the whole thing runs entirely in the browser with no backend.",
+      problem:
+        "Most developer portfolios look the same: a list of links, a grid of cards, a generic template. They tell you what someone has built but never show how they think about craft. I wanted the site itself to be the strongest project on it — proof of taste, attention to detail, and an ability to build a polished, interactive front end from scratch.",
+      solution:
+        "A bespoke Next.js (App Router) site built component-first in TypeScript and Tailwind. Smooth, physics-based scrolling and motion tie the sections together, a custom cursor and an animated 'atmosphere' system give the page a sense of place, and the case studies you're reading open in an accessible, focus-trapped modal. Content is fully data-driven from a single file, so adding or editing a project never touches the layout code.",
+      architecture:
+        "Next.js 14 with the App Router renders a single composed page from independent section components — Hero, About, Skills, Projects, Journey, and Contact. Framer Motion drives entrance and interaction animations while Lenis provides inertial smooth scrolling. A custom Atmosphere layer paints a switchable seasonal mood — Spring, Summer, Autumn, and Winter — with a particle field, backdrop, and overlay reacting to the choice. A custom cursor and a reusable focus trap round out the interaction layer. All project and résumé content lives in one typed content module, keeping data cleanly separated from presentation, and the whole site deploys as static-friendly output to Vercel.",
+      stack: [
+        "Next.js 14 (App Router)",
+        "TypeScript",
+        "Tailwind CSS",
+        "Framer Motion",
+        "Lenis (smooth scroll)",
+        "lucide-react",
+        "Vercel",
+      ],
+      metrics: [
+        { value: "4", label: "Seasonal atmospheres" },
+        { value: "0", label: "Backend — fully client-side" },
+        { value: "1", label: "Source of truth for all content" },
+      ],
+      challenges: [
+        "Layering smooth scrolling (Lenis), scroll-linked animations (Framer Motion), and a custom cursor without them fighting each other or hurting performance — every effect had to feel native, not stacked on.",
+        "Building the seasonal atmosphere system so a single choice propagates through the particle field, backdrop, and overlay coherently, while keeping the page accessible and the modal properly focus-trapped.",
+      ],
+      lessons: [
+        "Restraint is the hard part of design — the atmosphere and motion only work because they stay in the background and serve the content instead of competing with it.",
+        "Driving the entire site from one typed content file made it feel less like a one-off page and more like a small system; editing it is now trivial, which is exactly the point.",
+      ],
       github: "https://github.com/riyuu21/Portfolio",
       live: "https://portfolio-website-swart-ten-26.vercel.app/",
     },
