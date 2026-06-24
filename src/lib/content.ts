@@ -261,7 +261,11 @@ export const PROJECTS: Project[] = [
     tagline: "Tagline placeholder — one cinematic sentence about this system.",
     scope: "Next.js • Design • Frontend",
     // This site: GitHub + Live link points to the deployed portfolio itself.
-    caseStudy: { ...caseStudyPlaceholder("portfolio"), github: "#", live: "#" },
+    caseStudy: {
+      ...caseStudyPlaceholder("portfolio"),
+      github: "https://github.com/riyuu21/Portfolio",
+      live: "https://portfolio-website-swart-ten-26.vercel.app/",
+    },
   },
 ];
 
